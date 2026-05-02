@@ -115,7 +115,9 @@ export function AIPage() {
   async function refreshLimit(id) {
     try {
       const res = await fetch(`/api/ai-limit?deviceId=${id}`);
-      if (res.ok) {
+      // Check that we got JSON back (not HTML from Vite)
+      const ct = res.headers.get("content-type") || "";
+      if (res.ok && ct.includes("application/json")) {
         const data = await res.json();
         setLimit(data);
         return data;
@@ -123,6 +125,8 @@ export function AIPage() {
     } catch (err) {
       console.error("Failed to load limit:", err);
     }
+    // If API is unreachable, allow usage (no server = no limit enforcement)
+    setLimit({ subscribed: false, remaining: 5, uses: 0, max: 5 });
     return null;
   }
 
