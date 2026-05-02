@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { getAiItems, AI_LEVELS } from "../data";
 import { getAdminSettings } from "../settings";
 import { useSpeech } from "../hooks/useSpeech";
+import fpPromise from "@fingerprintjs/fingerprintjs";
+import { useNavigate } from "react-router-dom";
 
 const CATEGORIES = Object.keys(getAiItems());
 
@@ -81,15 +83,61 @@ function levelColor(lvl) {
 export function AIPage() {
   const [settings, setSettings] = useState(getAdminSettings());
   const { speak, speakingText } = useSpeech();
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [level, setLevel] = useState(AI_LEVELS[0]);
-  const [phrase, setPhrase] = useState(() => getRandom(CATEGORIES[0], AI_LEVELS[0]));
+  const [category, setCategory] = useState(() => {
+    return localStorage.getItem("last_added_ai_cat") || CATEGORIES[0];
+  });
+  const [level, setLevel] = useState(() => {
+    return localStorage.getItem("last_added_ai_lvl") || AI_LEVELS[0];
+  });
+  const [phrase, setPhrase] = useState(() => {
+    const lastPhrase = localStorage.getItem("last_added_ai_phrase");
+    if (lastPhrase) {
+      localStorage.removeItem("last_added_ai_phrase");
+      localStorage.removeItem("last_added_ai_cat");
+      localStorage.removeItem("last_added_ai_lvl");
+      return lastPhrase;
+    }
+    return getRandom(CATEGORIES[0], AI_LEVELS[0]);
+  });
   const [status, setStatus] = useState("idle"); // idle | listening | evaluating | done
   const [score, setScore] = useState(null);
   const [comment, setComment] = useState("Выберите категорию и уровень, нажмите «Случайная фраза», послушайте и повторите.");
   const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem("ai_results") || "[]").slice(-5).reverse());
+  
+  const [deviceId, setDeviceId] = useState(null);
+  const deviceIdRef = useRef(null);
+  const [limit, setLimit] = useState(null); // { subscribed: boolean, remaining: number, uses: number }
+  const navigate = useNavigate();
 
   const { listening, startListening } = useSpeechRecognition();
+
+  // Reusable function to fetch limit from server
+  async function refreshLimit(id) {
+    try {
+      const res = await fetch(`/api/ai-limit?deviceId=${id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setLimit(data);
+        return data;
+      }
+    } catch (err) {
+      console.error("Failed to load limit:", err);
+    }
+    return null;
+  }
+
+  // Load device ID and check limits
+  useEffect(() => {
+    async function loadLimit() {
+      const fp = await fpPromise.load();
+      const result = await fp.get();
+      const id = result.visitorId;
+      setDeviceId(id);
+      deviceIdRef.current = id;
+      await refreshLimit(id);
+    }
+    loadLimit();
+  }, []);
 
   useEffect(() => {
     const handleStorage = () => setSettings(getAdminSettings());
@@ -120,7 +168,15 @@ export function AIPage() {
     setComment("Нажмите ▶ чтобы прослушать, затем «Говорить» для оценки.");
   }
 
+  const isBlocked = limit && !limit.subscribed && limit.remaining <= 0;
+  const isLoading = limit === null;
+
   async function handleSpeak() {
+    if (isBlocked) {
+      navigate("/subscription");
+      return;
+    }
+
     if (status === "listening") return;
     setStatus("listening");
     setComment("🎙 Слушаю... говорите!");
@@ -130,20 +186,40 @@ export function AIPage() {
         setStatus("evaluating");
         setComment("ИИ анализирует произношение...");
 
+        const currentDeviceId = deviceIdRef.current;
         let result;
+        let limitReached = false;
         try {
           const resp = await fetch("/api/gemini-feedback", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ category, phrase, transcript }),
+            body: JSON.stringify({ category, phrase, transcript, deviceId: currentDeviceId }),
           });
-          if (!resp.ok) throw new Error("API error");
+          
           const data = await resp.json();
+          if (!resp.ok) {
+            if (resp.status === 403 && data.error === "limit_reached") {
+              limitReached = true;
+              setLimit({ subscribed: false, remaining: 0, uses: 5, max: 5 });
+              setStatus("idle");
+              setComment("Лимит бесплатных попыток исчерпан.");
+              return;
+            }
+            throw new Error("API error");
+          }
+          
           result = { score: Number(data.score || 0), comment: data.comment || "" };
+          
+          // Re-fetch real limit from server using ref (always fresh)
+          if (currentDeviceId) {
+            await refreshLimit(currentDeviceId);
+          }
         } catch {
+          if (limitReached) return;
           result = scoreLocally(phrase, transcript);
         }
 
+        if (!result) return;
         setScore(result.score);
         setComment(result.comment);
         setStatus("done");
@@ -204,31 +280,58 @@ export function AIPage() {
         </div>
 
         {/* Phrase card */}
-        <div className="ai-phrase-card">
+        <div className="ai-phrase-card" style={isBlocked ? { opacity: 0.4, pointerEvents: "none" } : {}}>
           <div className="ai-phrase-label">Фраза для повторения</div>
           <div className="ai-phrase-text">{phrase}</div>
           <div className="ai-phrase-actions">
-            <button className="ai-action-btn listen" onClick={() => speak(phrase)}>
+            <button className="ai-action-btn listen" onClick={() => speak(phrase)} disabled={isBlocked}>
               <span>{speakingText === phrase ? "⏹" : "▶"}</span> Прослушать
             </button>
-            <button className="ai-action-btn random" onClick={randomPhrase}>
+            <button className="ai-action-btn random" onClick={randomPhrase} disabled={isBlocked}>
               🔄 Случайная фраза
             </button>
           </div>
         </div>
 
-        {/* Record button */}
-        <button
-          className={`ai-record-btn ${status === "listening" ? "recording" : ""}`}
-          onClick={handleSpeak}
-          disabled={status === "evaluating"}
-        >
-          {status === "listening"
-            ? <><span className="rec-dot" /> Слушаю...</>
-            : status === "evaluating"
-            ? "⏳ Анализирую..."
-            : <><span>🎙</span> Говорить и получить оценку</>}
-        </button>
+        {/* Blocked state */}
+        {isBlocked && (
+          <div className="ai-blocked-banner">
+            <div className="ai-blocked-icon">🔒</div>
+            <h3>Лимит бесплатных попыток исчерпан</h3>
+            <p>Вы использовали все 5 бесплатных тренировок.<br/>Оформите подписку для безлимитного доступа к ИИ‑тренажеру.</p>
+            <button className="auth-submit" onClick={() => navigate("/subscription")} style={{ maxWidth: 320, margin: "0 auto", whiteSpace: "nowrap" }}>
+              ⭐ Оформить безлимит — от 1 000 ₽
+            </button>
+          </div>
+        )}
+
+        {/* Loading state */}
+        {isLoading && (
+          <div style={{ textAlign: "center", marginTop: 20, color: "var(--muted)" }}>
+            ⏳ Загрузка...
+          </div>
+        )}
+
+        {/* Record button — only when not blocked and loaded */}
+        {!isBlocked && !isLoading && (
+          <button
+            className={`ai-record-btn ${status === "listening" ? "recording" : ""}`}
+            onClick={handleSpeak}
+            disabled={status === "evaluating"}
+          >
+            {status === "listening"
+              ? <><span className="rec-dot" /> Слушаю...</>
+              : status === "evaluating"
+              ? "⏳ Анализирую..."
+              : <><span>🎙</span> Говорить и получить оценку</>}
+          </button>
+        )}
+
+        {!isBlocked && !isLoading && limit && !limit.subscribed && limit.remaining > 0 && (
+          <div style={{ textAlign: "center", marginTop: "12px", fontSize: "0.85rem", color: "var(--muted)" }}>
+            Осталось бесплатных попыток: <strong>{limit.remaining}</strong> из {limit.max}
+          </div>
+        )}
 
         {/* Score display */}
         {status !== "idle" && (

@@ -17,6 +17,7 @@ import { FeedbackPage } from "./pages/FeedbackPage";
 import { BlogPage } from "./pages/BlogPage";
 import { PhonemesPage } from "./pages/PhonemesPage";
 import { AdminPage } from "./pages/AdminPage";
+import { SubscriptionPage } from "./pages/SubscriptionPage";
 import "./styles.css";
 
 // ─── Scroll to top on route change ─────────────────────────────────────────────
@@ -56,6 +57,8 @@ function App() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/phonemes" element={<PhonemesPage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/subscription" element={<SubscriptionPage />} />
+          <Route path="/subscription-success" element={<SubscriptionPage />} />
         </Routes>
       </div>
 

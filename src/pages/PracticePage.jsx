@@ -5,9 +5,19 @@ import { useSpeech } from "../hooks/useSpeech";
 
 // ─── Generate 10 questions ─────────────────────────────────────────────────────
 function generateTest() {
-  const tests = getPracticeTests();
-  const shuffled = [...tests].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, 10);
+  const allTests = getPracticeTests();
+  const customTests = allTests.filter(t => t.id); // Custom tests have an id
+  const baseTests = allTests.filter(t => !t.id);
+
+  // Take up to 5 random custom tests
+  const shuffledCustom = [...customTests].sort(() => Math.random() - 0.5);
+  const selectedCustom = shuffledCustom.slice(0, 5);
+
+  // Fill the rest (up to 10) with random base tests
+  const shuffledBase = [...baseTests].sort(() => Math.random() - 0.5);
+  const selectedBase = shuffledBase.slice(0, 10 - selectedCustom.length);
+
+  return [...selectedCustom, ...selectedBase].sort(() => Math.random() - 0.5);
 }
 
 function saveResult(pct) {

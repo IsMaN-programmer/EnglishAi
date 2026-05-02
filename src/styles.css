@@ -1591,12 +1591,18 @@ code {
   font-size: 1.1rem;
   font-weight: 900;
   cursor: pointer;
-  overflow: hidden;
+  overflow: visible;
   display: grid;
   place-items: center;
   transition: all 0.22s ease;
   padding: 0;
   box-shadow: 0 0 18px rgba(83, 244, 255, 0.3);
+}
+.profile-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .profile-avatar-btn:hover {
@@ -3545,9 +3551,6 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 20px 0 24px;
-  position: sticky;
-  top: 0;
-  z-index: 20;
 }
 .admin-top-bar h1 {
   font-size: clamp(1.4rem,3vw,2rem);
@@ -3796,4 +3799,266 @@ code {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px;
+}
+
+/* ── Admin Database Tabs ─────────────────────────────────────── */
+.admin-tabs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-tabs button {
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.admin-tabs button:hover {
+  background: rgba(83, 244, 255, 0.1);
+  color: var(--white);
+  border-color: rgba(83, 244, 255, 0.3);
+  transform: translateY(-2px);
+}
+.admin-tabs button.active {
+  background: rgba(83, 244, 255, 0.15);
+  color: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 4px 15px rgba(83, 244, 255, 0.15);
+}
+
+/* ── Subscription Page ─────────────────────────────────────────────────── */
+.sub-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 80px clamp(4px, 2vw, 40px);
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sub-card {
+  background: rgba(3,14,30,0.8);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(14px, 3.5vw, 40px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+@media (max-width: 500px) {
+  .sub-page { padding-left: 0; padding-right: 0; }
+  .sub-card { border-radius: 16px; margin: 0 4px; }
+}
+
+.sub-title {
+  text-align: center;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.sub-desc {
+  color: var(--muted);
+  text-align: center;
+  font-size: 1.05rem;
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+.sub-features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+  background: rgba(255,255,255,0.03);
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.sub-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1rem;
+  color: #e2f0fb;
+}
+
+/* ── Plan Cards ───────────────────────────────────────────────────────── */
+.sub-plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.sub-plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 10px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  transition: all 0.22s ease;
+  font-family: inherit;
+  color: var(--white);
+}
+.sub-plan-card:hover {
+  border-color: rgba(83,244,255,0.35);
+  background: rgba(83,244,255,0.04);
+}
+.sub-plan-card.active {
+  border-color: var(--cyan);
+  background: rgba(83,244,255,0.08);
+  box-shadow: 0 0 20px rgba(83,244,255,0.15);
+}
+
+.sub-plan-badge {
+  position: absolute;
+  top: -11px;
+  right: -6px;
+  background: linear-gradient(135deg, #ff6b6b, #ff9f43);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+}
+
+.sub-plan-period {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sub-plan-price {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--cyan);
+  line-height: 1;
+}
+
+.sub-plan-per-month {
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+@media (max-width: 500px) {
+  .sub-plans {
+    grid-template-columns: 1fr;
+  }
+  .sub-plan-card {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 14px 18px;
+  }
+}
+
+
+.sub-error {
+  background: rgba(255,77,77,0.1);
+  color: #ff7b7b;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+.sub-pay-btn {
+  font-size: 1.05rem !important;
+  padding: 16px !important;
+  box-shadow: 0 8px 24px rgba(83,244,255,0.3);
+}
+
+.sub-login-required {
+  text-align: center;
+  padding: 24px;
+  background: rgba(255,217,102,0.06);
+  border: 1px solid rgba(255,217,102,0.2);
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.sub-login-required p:first-child {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffd966;
+  margin: 0 0 8px;
+}
+
+.sub-note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 20px;
+  opacity: 0.7;
+}
+
+/* ── AI Blocked Banner ─────────────────────────────────────────────── */
+.ai-blocked-banner {
+  text-align: center;
+  padding: 32px 20px;
+  background: rgba(255,77,77,0.06);
+  border: 1px solid rgba(255,77,77,0.2);
+  border-radius: 20px;
+  margin-top: 16px;
+}
+.ai-blocked-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+.ai-blocked-banner h3 {
+  color: #ff7b7b;
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+.ai-blocked-banner p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+
+/* ── Nav Pro Link ──────────────────────────────────────────────────── */
+.main-nav a.nav-pro {
+  color: #ffd966;
+  font-weight: 800;
+}
+.main-nav a.nav-pro:hover {
+  color: #ffe699;
+}
+.main-nav a.nav-pro.active {
+  color: #ffd966;
+}
+
+/* Mobile Subscription Link */
+.mobile-link.nav-pro-mobile {
+  color: #ffd966 !important;
+  font-weight: 800;
+}
+
+/* ── PRO Star Badge on Profile Avatar ─────────────────────────────── */
+.profile-star-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 0.7rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(255,217,102,0.6));
+  pointer-events: none;
 }

@@ -131,7 +131,7 @@ function AuthModal({ onClose, onLogin }) {
 }
 
 // ─── Profile Dropdown ──────────────────────────────────────────────────────────
-function ProfileMenu({ user, onLogout, onUserUpdate }) {
+function ProfileMenu({ user, onLogout, onUserUpdate, isSubscribed }) {
   const [open, setOpen] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const menuRef = useRef();
@@ -305,6 +305,7 @@ function ProfileMenu({ user, onLogout, onUserUpdate }) {
       <button className="profile-avatar-btn" onClick={() => { setOpen((o) => !o); setActivePanel(null); }} aria-label="Меню профиля">
         {user.avatar ? <img src={user.avatar} alt={user.name} className="profile-avatar-img" /> : <span className="profile-avatar-letter">{user.name?.[0]?.toUpperCase() || "U"}</span>}
         <span className="profile-avatar-dot" />
+        {isSubscribed && <span className="profile-star-badge">⭐</span>}
       </button>
       {open && (
         <div className="profile-dropdown">
@@ -312,7 +313,7 @@ function ProfileMenu({ user, onLogout, onUserUpdate }) {
             <div className="pd-avatar">
               {user.avatar ? <img src={user.avatar} alt={user.name} /> : <span>{user.name?.[0]?.toUpperCase() || "U"}</span>}
             </div>
-            <div><div className="pd-name">{user.name || "Пользователь"}</div><div className="pd-email">{user.email}</div></div>
+            <div><div className="pd-name">{user.name || "Пользователь"}{isSubscribed && <span style={{ marginLeft: 6, fontSize: "0.75rem", color: "#ffd966" }}>⭐ PRO</span>}</div><div className="pd-email">{user.email}</div></div>
           </div>
           <div className="profile-dropdown-actions">
             {[["profile","👤","Профиль"],["settings","⚙️","Настройки"],["progress","📈","Прогресс"]].map(([key, icon, label]) => (
@@ -339,13 +340,35 @@ export function Header() {
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem("phonetics_user") || "null"); } catch { return null; }
   });
+  const [isSubscribed, setIsSubscribed] = useState(false);
+
+  // Check subscription status
+  useEffect(() => {
+    async function checkSub() {
+      try {
+        const { default: fpLib } = await import("@fingerprintjs/fingerprintjs");
+        const fp = await fpLib.load();
+        const result = await fp.get();
+        const res = await fetch(`/api/ai-limit?deviceId=${result.visitorId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setIsSubscribed(data.subscribed === true);
+        }
+      } catch {}
+    }
+    checkSub();
+  }, [user]);
 
   const links = [
     ["/", "Главная"],
     ["/theory", "Теория"],
     ["/practice", "Практика"],
     ["/ai", "ИИ‑тренажёр"],
+    ["/subscription", "⭐ Подписка"],
   ];
+
+  // Check if the subscription link should highlight as "pro"
+  const isSubLink = (path) => path === "/subscription";
 
   // Close mobile menu on route change
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
@@ -374,14 +397,14 @@ export function Header() {
         {/* Desktop nav */}
         <nav className="main-nav" aria-label="Главная навигация">
           {links.map(([path, label]) => (
-            <Link className={location.pathname === path ? "active" : ""} key={path} to={path}>{label}</Link>
+            <Link className={`${location.pathname === path ? "active" : ""} ${isSubLink(path) ? "nav-pro" : ""}`} key={path} to={path}>{label}</Link>
           ))}
         </nav>
 
         {/* Desktop right side */}
         <div className="header-right">
           {user ? (
-            <ProfileMenu user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} />
+            <ProfileMenu user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} isSubscribed={isSubscribed} />
           ) : (
             <button className="header-cta" id="header-login-btn" onClick={() => setShowAuth(true)}>Вход</button>
           )}
