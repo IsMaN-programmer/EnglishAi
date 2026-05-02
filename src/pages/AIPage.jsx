@@ -1,7 +1,9 @@
-import React, { useState } from "react";
-import { aiItems, AI_LEVELS } from "../data";
+import React, { useState, useEffect } from "react";
+import { getAiItems, AI_LEVELS } from "../data";
+import { getAdminSettings } from "../settings";
+import { useSpeech } from "../hooks/useSpeech";
 
-const CATEGORIES = Object.keys(aiItems);
+const CATEGORIES = Object.keys(getAiItems());
 
 // ─── Speech recognition helper ────────────────────────────────────────────────
 function useSpeechRecognition() {
@@ -33,15 +35,7 @@ function useSpeechRecognition() {
   return { listening, transcript, startListening };
 }
 
-// ─── TTS helper ───────────────────────────────────────────────────────────────
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  u.rate = 0.82;
-  window.speechSynthesis.speak(u);
-}
+// TTS handled by useSpeech
 
 // ─── Save AI result ───────────────────────────────────────────────────────────
 function saveAiResult(phrase, score, comment) {
@@ -53,7 +47,8 @@ function saveAiResult(phrase, score, comment) {
 
 // ─── Get random phrase from category + level ─────────────────────────────────
 function getRandom(category, level) {
-  const arr = aiItems[category]?.[level] || aiItems[category]?.[AI_LEVELS[0]] || [];
+  const items = getAiItems();
+  const arr = items[category]?.[level] || items[category]?.[AI_LEVELS[0]] || [];
   if (arr.length === 0) return "hello";
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -84,6 +79,8 @@ function levelColor(lvl) {
 
 // ─── AI Page ──────────────────────────────────────────────────────────────────
 export function AIPage() {
+  const [settings, setSettings] = useState(getAdminSettings());
+  const { speak, speakingText } = useSpeech();
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [level, setLevel] = useState(AI_LEVELS[0]);
   const [phrase, setPhrase] = useState(() => getRandom(CATEGORIES[0], AI_LEVELS[0]));
@@ -93,6 +90,12 @@ export function AIPage() {
   const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem("ai_results") || "[]").slice(-5).reverse());
 
   const { listening, startListening } = useSpeechRecognition();
+
+  useEffect(() => {
+    const handleStorage = () => setSettings(getAdminSettings());
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   function changeCategory(cat) {
     setCategory(cat);
@@ -162,136 +165,134 @@ export function AIPage() {
   return (
     <main className="ai-page">
       <div className="ai-page-header">
-        <div className="badge">Module 03</div>
-        <h1>ИИ‑тренажёр произношения</h1>
-        <p>Выберите категорию и уровень, прослушайте фразу и повторите — ИИ оценит ваше произношение.</p>
+        <div className="badge">AI MODULE</div>
+        <h1>{settings.pages.aiTitle}</h1>
+        <p>{settings.pages.aiSubtitle}</p>
       </div>
 
-      <div className="ai-layout">
-        {/* ── Left panel ── */}
-        <div className="ai-main-panel">
+      {/* ── Single column layout ── */}
+      <div className="ai-main-panel">
 
-          {/* Category selector */}
-          <div className="ai-section-label">Категория</div>
-          <div className="ai-category-tabs">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                className={`ai-cat-btn ${category === cat ? "active" : ""}`}
-                onClick={() => changeCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {/* Level selector */}
-          <div className="ai-section-label">Уровень сложности</div>
-          <div className="ai-level-tabs">
-            {AI_LEVELS.map((lvl) => (
-              <button
-                key={lvl}
-                className={`ai-level-btn ${level === lvl ? "active" : ""}`}
-                onClick={() => changeLevel(lvl)}
-                style={level === lvl ? { borderColor: levelColor(lvl), color: levelColor(lvl) } : {}}
-              >
-                <span className="ai-level-dot" style={{ background: levelColor(lvl) }} />
-                {lvl}
-              </button>
-            ))}
-          </div>
-
-          {/* Phrase card */}
-          <div className="ai-phrase-card">
-            <div className="ai-phrase-label">Фраза для повторения</div>
-            <div className="ai-phrase-text">{phrase}</div>
-            <div className="ai-phrase-actions">
-              <button className="ai-action-btn listen" onClick={() => speak(phrase)}>
-                <span>▶</span> Прослушать
-              </button>
-              <button className="ai-action-btn random" onClick={randomPhrase}>
-                🔄 Случайная фраза
-              </button>
-            </div>
-          </div>
-
-          {/* Record button */}
-          <button
-            className={`ai-record-btn ${status === "listening" ? "recording" : ""}`}
-            onClick={handleSpeak}
-            disabled={status === "evaluating"}
-          >
-            {status === "listening"
-              ? <><span className="rec-dot" /> Слушаю...</>
-              : status === "evaluating"
-              ? "⏳ Анализирую..."
-              : <><span>🎙</span> Говорить и получить оценку</>}
-          </button>
-
-          {/* Score display */}
-          {status !== "idle" && (
-            <div className="ai-score-block">
-              <div className="ai-score-row">
-                <div className="ai-score-circle" style={{ "--score-color": scoreColor }}>
-                  <svg viewBox="0 0 80 80" width="80" height="80">
-                    <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="7" />
-                    {score !== null && (
-                      <circle
-                        cx="40" cy="40" r="32"
-                        fill="none"
-                        stroke={scoreColor}
-                        strokeWidth="7"
-                        strokeLinecap="round"
-                        strokeDasharray={`${2 * Math.PI * 32 * score / 10} ${2 * Math.PI * 32}`}
-                        transform="rotate(-90 40 40)"
-                        style={{ transition: "stroke-dasharray 0.6s ease" }}
-                      />
-                    )}
-                  </svg>
-                  <div className="ai-score-val" style={{ color: scoreColor }}>
-                    {score !== null ? score : "…"}
-                  </div>
-                </div>
-                <div className="ai-comment-box">
-                  <strong>Совет ИИ</strong>
-                  <p>{comment}</p>
-                </div>
-              </div>
-              <div className="ai-rating-track">
-                <div className="ai-rating-fill" style={{ width: `${(score || 0) * 10}%`, background: scoreColor }} />
-                <span className="ai-rating-min">0</span>
-                <span className="ai-rating-max">10</span>
-              </div>
-              {status === "done" && <p className="ai-saved-note">✅ Результат сохранён в профиле</p>}
-            </div>
-          )}
+        {/* Category selector */}
+        <div className="ai-section-label">Категория</div>
+        <div className="ai-category-tabs">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              className={`ai-cat-btn ${category === cat ? "active" : ""}`}
+              onClick={() => changeCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
 
-        {/* ── Right panel: history ── */}
-        <div className="ai-history-panel">
-          <div className="ai-section-label">История тренировок</div>
-          {history.length === 0 ? (
-            <div className="ai-history-empty">
-              <span>📊</span>
-              <p>После первой тренировки здесь появится история.</p>
-            </div>
-          ) : (
-            <div className="ai-history-list">
-              {history.map((item, i) => {
-                const c = item.score >= 8 ? "#3dff8f" : item.score >= 6 ? "#53f4ff" : item.score >= 4 ? "#ffd966" : "#ff7b7b";
-                return (
-                  <div className="ai-history-item" key={i}>
-                    <div className="ai-history-score" style={{ color: c }}>{item.score}</div>
-                    <div className="ai-history-info">
-                      <div className="ai-history-phrase">{item.phrase}</div>
-                      <div className="ai-history-date">{new Date(item.date).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+        {/* Level selector */}
+        <div className="ai-section-label">Уровень сложности</div>
+        <div className="ai-level-tabs">
+          {AI_LEVELS.map((lvl) => (
+            <button
+              key={lvl}
+              className={`ai-level-btn ${level === lvl ? "active" : ""}`}
+              onClick={() => changeLevel(lvl)}
+              style={level === lvl ? { borderColor: levelColor(lvl), color: levelColor(lvl) } : {}}
+            >
+              <span className="ai-level-dot" style={{ background: levelColor(lvl) }} />
+              {lvl}
+            </button>
+          ))}
         </div>
+
+        {/* Phrase card */}
+        <div className="ai-phrase-card">
+          <div className="ai-phrase-label">Фраза для повторения</div>
+          <div className="ai-phrase-text">{phrase}</div>
+          <div className="ai-phrase-actions">
+            <button className="ai-action-btn listen" onClick={() => speak(phrase)}>
+              <span>{speakingText === phrase ? "⏹" : "▶"}</span> Прослушать
+            </button>
+            <button className="ai-action-btn random" onClick={randomPhrase}>
+              🔄 Случайная фраза
+            </button>
+          </div>
+        </div>
+
+        {/* Record button */}
+        <button
+          className={`ai-record-btn ${status === "listening" ? "recording" : ""}`}
+          onClick={handleSpeak}
+          disabled={status === "evaluating"}
+        >
+          {status === "listening"
+            ? <><span className="rec-dot" /> Слушаю...</>
+            : status === "evaluating"
+            ? "⏳ Анализирую..."
+            : <><span>🎙</span> Говорить и получить оценку</>}
+        </button>
+
+        {/* Score display */}
+        {status !== "idle" && (
+          <div className="ai-score-block">
+            <div className="ai-score-row">
+              <div className="ai-score-circle" style={{ "--score-color": scoreColor }}>
+                <svg viewBox="0 0 80 80" width="80" height="80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="7" />
+                  {score !== null && (
+                    <circle
+                      cx="40" cy="40" r="32"
+                      fill="none"
+                      stroke={scoreColor}
+                      strokeWidth="7"
+                      strokeLinecap="round"
+                      strokeDasharray={`${2 * Math.PI * 32 * score / 10} ${2 * Math.PI * 32}`}
+                      transform="rotate(-90 40 40)"
+                      style={{ transition: "stroke-dasharray 0.6s ease" }}
+                    />
+                  )}
+                </svg>
+                <div className="ai-score-val" style={{ color: scoreColor }}>
+                  {score !== null ? score : "…"}
+                </div>
+              </div>
+              <div className="ai-comment-box">
+                <strong>Совет ИИ</strong>
+                <p>{comment}</p>
+              </div>
+            </div>
+            <div className="ai-rating-track">
+              <div className="ai-rating-fill" style={{ width: `${(score || 0) * 10}%`, background: scoreColor }} />
+              <span className="ai-rating-min">0</span>
+              <span className="ai-rating-max">10</span>
+            </div>
+            {status === "done" && <p className="ai-saved-note">✅ Результат сохранён в профиле</p>}
+          </div>
+        )}
+      </div>
+
+      {/* ── History panel — now below the main panel ── */}
+      <div className="ai-history-panel">
+        <div className="ai-section-label">История тренировок</div>
+        {history.length === 0 ? (
+          <div className="ai-history-empty">
+            <span>📊</span>
+            <p>После первой тренировки здесь появится история.</p>
+          </div>
+        ) : (
+          <div className="ai-history-list ai-history-horizontal">
+            {history.map((item, i) => {
+              const c = item.score >= 8 ? "#3dff8f" : item.score >= 6 ? "#53f4ff" : item.score >= 4 ? "#ffd966" : "#ff7b7b";
+              return (
+                <div className="ai-history-item" key={i}>
+                  <div className="ai-history-score" style={{ color: c }}>{item.score}</div>
+                  <div className="ai-history-info">
+                    <div className="ai-history-phrase">{item.phrase}</div>
+                    <div className="ai-history-date">{new Date(item.date).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </main>
   );

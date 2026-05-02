@@ -1,6 +1,18 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+// ─── Helpers for multi-user localStorage ───────────────────────────────────────
+function getAllUsers() {
+  try { return JSON.parse(localStorage.getItem("phonetics_users") || "[]"); }
+  catch { return []; }
+}
+function saveAllUsers(arr) {
+  localStorage.setItem("phonetics_users", JSON.stringify(arr));
+}
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 // ─── Auth Modal ────────────────────────────────────────────────────────────────
 function AuthModal({ onClose, onLogin }) {
   const [mode, setMode] = useState("login");
@@ -33,17 +45,35 @@ function AuthModal({ onClose, onLogin }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
+
     if (mode === "login") {
       if (!form.email || !form.password) { setError("Заполните все поля"); return; }
-      const stored = JSON.parse(localStorage.getItem("phonetics_user") || "null");
-      if (!stored || stored.email !== form.email) { setError("Пользователь не найден"); return; }
-      onLogin(stored);
+      const users = getAllUsers();
+      const found = users.find(u => u.email === form.email && u.password === form.password);
+      if (!found) { setError("Неверный email или пароль"); return; }
+      // Store current session
+      const sessionUser = { name: found.name, email: found.email, avatar: found.avatar };
+      localStorage.setItem("phonetics_user", JSON.stringify(sessionUser));
+      onLogin(sessionUser);
       onClose();
     } else {
+      // Register
       if (!form.name || !form.email || !form.password) { setError("Заполните все поля"); return; }
-      const user = { name: form.name, email: form.email, avatar: avatarPreview };
-      localStorage.setItem("phonetics_user", JSON.stringify(user));
-      onLogin(user);
+      if (!isValidEmail(form.email)) { setError("Введите корректный email (например, user@mail.com)"); return; }
+
+      const users = getAllUsers();
+      if (users.some(u => u.email === form.email)) {
+        setError("Этот email уже зарегистрирован. Попробуйте войти.");
+        return;
+      }
+
+      const newUser = { name: form.name, email: form.email, password: form.password, avatar: avatarPreview };
+      users.push(newUser);
+      saveAllUsers(users);
+
+      const sessionUser = { name: newUser.name, email: newUser.email, avatar: newUser.avatar };
+      localStorage.setItem("phonetics_user", JSON.stringify(sessionUser));
+      onLogin(sessionUser);
       onClose();
     }
   };
@@ -101,10 +131,23 @@ function AuthModal({ onClose, onLogin }) {
 }
 
 // ─── Profile Dropdown ──────────────────────────────────────────────────────────
-function ProfileMenu({ user, onLogout }) {
+function ProfileMenu({ user, onLogout, onUserUpdate }) {
   const [open, setOpen] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const menuRef = useRef();
+
+  // Editable profile state
+  const [editName, setEditName] = useState(user.name || "");
+  const [editEmail, setEditEmail] = useState(user.email || "");
+  const [editAvatar, setEditAvatar] = useState(user.avatar || null);
+  const [editMsg, setEditMsg] = useState("");
+  const editFileRef = useRef();
+
+  useEffect(() => {
+    setEditName(user.name || "");
+    setEditEmail(user.email || "");
+    setEditAvatar(user.avatar || null);
+  }, [user]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -132,22 +175,79 @@ function ProfileMenu({ user, onLogout }) {
     : "—";
   const theoryPct = Math.round((theoryViewed / TOTAL_THEORY) * 100);
 
+  const handleEditAvatar = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setEditAvatar(ev.target.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProfile = () => {
+    setEditMsg("");
+    if (!editName.trim()) { setEditMsg("Имя не может быть пустым"); return; }
+    if (!isValidEmail(editEmail)) { setEditMsg("Введите корректный email"); return; }
+
+    // Check if email is taken by another user
+    const users = getAllUsers();
+    const otherUser = users.find(u => u.email === editEmail && u.email !== user.email);
+    if (otherUser) { setEditMsg("Этот email уже занят другим пользователем"); return; }
+
+    // Update in users array
+    const idx = users.findIndex(u => u.email === user.email);
+    if (idx !== -1) {
+      users[idx].name = editName.trim();
+      users[idx].email = editEmail.trim();
+      users[idx].avatar = editAvatar;
+      saveAllUsers(users);
+    }
+
+    // Update session
+    const updatedUser = { name: editName.trim(), email: editEmail.trim(), avatar: editAvatar };
+    localStorage.setItem("phonetics_user", JSON.stringify(updatedUser));
+    onUserUpdate(updatedUser);
+    setEditMsg("✅ Сохранено!");
+    setTimeout(() => setEditMsg(""), 2000);
+  };
+
   const panels = {
     profile: (
       <div className="profile-panel">
-        <div className="profile-panel-avatar">
-          {user.avatar ? <img src={user.avatar} alt={user.name} /> : <span>{user.name?.[0]?.toUpperCase() || "U"}</span>}
+        <div className="profile-edit-avatar-wrap" onClick={() => editFileRef.current?.click()}>
+          {editAvatar ? (
+            <img src={editAvatar} alt="Аватар" className="profile-edit-avatar-img" />
+          ) : (
+            <span className="profile-edit-avatar-letter">{editName?.[0]?.toUpperCase() || "U"}</span>
+          )}
+          <span className="profile-edit-avatar-overlay">📷</span>
+          <input ref={editFileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleEditAvatar} />
         </div>
-        <div>
-          <div className="profile-panel-name">{user.name || "Пользователь"}</div>
-          <div className="profile-panel-email">{user.email}</div>
+        <div className="auth-field" style={{ gap: 4 }}>
+          <label style={{ fontSize: "0.78rem", color: "var(--muted)" }}>Имя</label>
+          <input
+            type="text"
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+            style={{ padding: "8px 10px", border: "1px solid rgba(163,240,255,0.2)", borderRadius: "10px", background: "rgba(2,11,23,0.8)", color: "var(--white)", fontSize: "0.88rem", fontFamily: "inherit", outline: "none" }}
+          />
         </div>
-        <div className="profile-panel-stats">
-          <div className="pp-stat"><div className="pp-stat-val" style={{ color: "#3dff8f" }}>{theoryPct}%</div><div className="pp-stat-label">Теория</div></div>
-          <div className="pp-stat"><div className="pp-stat-val">{typeof avgPractice === "number" ? avgPractice + "%" : avgPractice}</div><div className="pp-stat-label">Практика</div></div>
-          <div className="pp-stat"><div className="pp-stat-val">{avgAiScore}</div><div className="pp-stat-label">Произнош.</div></div>
-          <div className="pp-stat"><div className="pp-stat-val">{totalSessions}</div><div className="pp-stat-label">Сессий</div></div>
+        <div className="auth-field" style={{ gap: 4 }}>
+          <label style={{ fontSize: "0.78rem", color: "var(--muted)" }}>Email</label>
+          <input
+            type="email"
+            value={editEmail}
+            onChange={(e) => setEditEmail(e.target.value)}
+            style={{ padding: "8px 10px", border: "1px solid rgba(163,240,255,0.2)", borderRadius: "10px", background: "rgba(2,11,23,0.8)", color: "var(--white)", fontSize: "0.88rem", fontFamily: "inherit", outline: "none" }}
+          />
         </div>
+        {editMsg && <p style={{ margin: 0, fontSize: "0.8rem", color: editMsg.startsWith("✅") ? "#3dff8f" : "#ff7b7b", textAlign: "center" }}>{editMsg}</p>}
+        <button
+          type="button"
+          onClick={handleSaveProfile}
+          style={{ padding: "9px", border: "none", borderRadius: "10px", background: "linear-gradient(135deg, var(--cyan), #6ba6ff)", color: "#001424", fontSize: "0.85rem", fontWeight: 800, fontFamily: "inherit", cursor: "pointer", transition: "all 0.2s ease" }}
+        >
+          Сохранить
+        </button>
       </div>
     ),
     settings: (
@@ -258,6 +358,7 @@ export function Header() {
 
   const handleLogin = (userData) => setUser(userData);
   const handleLogout = () => { setUser(null); localStorage.removeItem("phonetics_user"); };
+  const handleUserUpdate = (updatedUser) => setUser(updatedUser);
 
   return (
     <>
@@ -280,7 +381,7 @@ export function Header() {
         {/* Desktop right side */}
         <div className="header-right">
           {user ? (
-            <ProfileMenu user={user} onLogout={handleLogout} />
+            <ProfileMenu user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} />
           ) : (
             <button className="header-cta" id="header-login-btn" onClick={() => setShowAuth(true)}>Вход</button>
           )}

@@ -1,14 +1,7 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { alphabet, sounds, letterRules } from "../data";
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = 0.82;
-  window.speechSynthesis.speak(utterance);
-}
+import { getAdminSettings } from "../settings";
+import { useSpeech } from "../hooks/useSpeech";
 
 // ─── Theory progress tracking ─────────────────────────────────────────────────
 function getViewed() {
@@ -24,7 +17,15 @@ function saveViewed(set) {
 const TOTAL_ITEMS = alphabet.length + sounds.vowels.length + sounds.consonants.length;
 
 export function TheoryPage() {
+  const [settings, setSettings] = useState(getAdminSettings());
+  const { speak, speakingText } = useSpeech();
   const [viewed, setViewed] = useState(() => getViewed());
+
+  useEffect(() => {
+    const handleStorage = () => setSettings(getAdminSettings());
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   const markViewed = useCallback((key) => {
     setViewed((prev) => {
@@ -56,9 +57,9 @@ export function TheoryPage() {
     <main className="theory-page">
       {/* ── Заголовок ──────────────────────────────────────────── */}
       <div className="theory-header">
-        <div className="badge">Module 01</div>
-        <h1>Теория фонетики</h1>
-        <p>Алфавит, транскрипционные знаки, аудио-примеры и правила чтения букв.</p>
+        <div className="badge">MODULE 01</div>
+        <h1>{settings.pages.theoryTitle}</h1>
+        <p>{settings.pages.theorySubtitle}</p>
         <div className="theory-progress-bar-wrap">
           <div className="theory-progress-info">
             <span>Прогресс изучения</span>
@@ -92,7 +93,7 @@ export function TheoryPage() {
               {viewed.has(`alpha:${item.letter}`) && <span className="viewed-check">✓</span>}
               <span className="alpha-letter">{item.letter}</span>
               <span className="alpha-trans">{item.transcription}</span>
-              <span className="alpha-example">{item.example} 🔊</span>
+              <span className="alpha-example">{item.example} {speakingText === item.audioText ? "⏹" : "🔊"}</span>
             </button>
           ))}
         </div>
@@ -119,7 +120,7 @@ export function TheoryPage() {
               <span className="sound-symbol">{item.symbol}</span>
               <span className="sound-word">{item.word}</span>
               <small className="sound-rule">{item.rule}</small>
-              <span className="sound-play">🔊</span>
+              <span className="sound-play">{speakingText === item.audioText ? "⏹" : "🔊"}</span>
             </button>
           ))}
         </div>
@@ -146,7 +147,7 @@ export function TheoryPage() {
               <span className="sound-symbol">{item.symbol}</span>
               <span className="sound-word">{item.word}</span>
               <small className="sound-rule">{item.rule}</small>
-              <span className="sound-play">🔊</span>
+              <span className="sound-play">{speakingText === item.audioText ? "⏹" : "🔊"}</span>
             </button>
           ))}
         </div>
@@ -178,7 +179,7 @@ export function TheoryPage() {
                     >
                       <span className="rule-name">{row.rule}</span>
                       <span className="rule-trans">{row.transcription}</span>
-                      <span className="rule-words">{row.words.join(", ")} 🔊</span>
+                      <span className="rule-words">{row.words.join(", ")} {speakingText === row.words[0] ? "⏹" : "🔊"}</span>
                     </button>
                   ))}
                 </div>
@@ -203,7 +204,7 @@ export function TheoryPage() {
                     >
                       <span className="rule-name">{row.rule}</span>
                       <span className="rule-trans">{row.transcription}</span>
-                      <span className="rule-words">{row.words.join(", ")} 🔊</span>
+                      <span className="rule-words">{row.words.join(", ")} {speakingText === row.words[0] ? "⏹" : "🔊"}</span>
                     </button>
                   ))}
                 </div>

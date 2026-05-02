@@ -1,128 +1,56 @@
-import React, { useState, useCallback } from "react";
-import { practiceTests } from "../data";
+import React, { useState, useCallback, useEffect } from "react";
+import { getPracticeTests } from "../data";
+import { getAdminSettings } from "../settings";
+import { useSpeech } from "../hooks/useSpeech";
 
 // ─── Generate 10 questions ─────────────────────────────────────────────────────
-// We extend the base tests by generating variations
-const QUESTION_POOL = [
-  ...practiceTests,
-  {
-    type: "Звук → транскрипция",
-    prompt: "Прослушайте звук: ship",
-    audioText: "ship",
-    question: "Какая транскрипция у первого звука?",
-    answers: ["/s/", "/ʃ/", "/tʃ/", "/z/"],
-    correct: "/ʃ/",
-  },
-  {
-    type: "Звук → транскрипция",
-    prompt: "Прослушайте звук: this",
-    audioText: "this",
-    question: "Какой звук стоит первым?",
-    answers: ["/t/", "/s/", "/ð/", "/θ/"],
-    correct: "/ð/",
-  },
-  {
-    type: "Звук → транскрипция",
-    prompt: "Прослушайте звук: bird",
-    audioText: "bird",
-    question: "Какой гласный звук в слове?",
-    answers: ["/ɪ/", "/ɜː/", "/aɪ/", "/iː/"],
-    correct: "/ɜː/",
-  },
-  {
-    type: "Слово → транскрипция",
-    prompt: "Слово: school",
-    audioText: "school",
-    question: "Выберите верную транскрипцию",
-    answers: ["/skuːl/", "/ʃuːl/", "/skɒl/", "/stʃuːl/"],
-    correct: "/skuːl/",
-  },
-  {
-    type: "Транскрипция → слово",
-    prompt: "Транскрипция: /ˈpɪktʃə/",
-    audioText: "picture",
-    question: "Какое слово соответствует?",
-    answers: ["pitcher", "picture", "pizza", "picker"],
-    correct: "picture",
-  },
-  {
-    type: "Транскрипция → слово",
-    prompt: "Транскрипция: /θɪŋk/",
-    audioText: "think",
-    question: "Какое слово соответствует?",
-    answers: ["sink", "thing", "think", "drink"],
-    correct: "think",
-  },
-  {
-    type: "Звук → транскрипция",
-    prompt: "Прослушайте: name",
-    audioText: "name",
-    question: "Какой гласный звук в слове name?",
-    answers: ["/æ/", "/eɪ/", "/aɪ/", "/e/"],
-    correct: "/eɪ/",
-  },
-];
-
 function generateTest() {
-  const shuffled = [...QUESTION_POOL].sort(() => Math.random() - 0.5);
+  const tests = getPracticeTests();
+  const shuffled = [...tests].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, 10);
-}
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = 0.82;
-  window.speechSynthesis.speak(utterance);
 }
 
 function saveResult(pct) {
   const results = JSON.parse(localStorage.getItem("practice_results") || "[]");
   results.push({ pct, date: new Date().toISOString() });
-  // keep last 20
   if (results.length > 20) results.splice(0, results.length - 20);
   localStorage.setItem("practice_results", JSON.stringify(results));
 }
 
 export function PracticePage() {
+  const [settings, setSettings] = useState(getAdminSettings());
+  const { speak, speakingText } = useSpeech();
   const [questions, setQuestions] = useState(() => generateTest());
-  const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({}); // { [idx]: answer }
   const [phase, setPhase] = useState("quiz"); // "quiz" | "result"
 
-  const current = questions[currentIdx];
-  const selectedAnswer = answers[currentIdx];
+  useEffect(() => {
+    const handleStorage = () => setSettings(getAdminSettings());
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
-  function handleAnswer(answer) {
-    if (selectedAnswer) return; // already answered
-    setAnswers((prev) => ({ ...prev, [currentIdx]: answer }));
-    speak(current.audioText);
+  function handleAnswer(idx, answer) {
+    if (answers[idx]) return; // already answered
+    setAnswers((prev) => ({ ...prev, [idx]: answer }));
+    speak(questions[idx].audioText);
   }
 
-  function goNext() {
-    if (currentIdx < questions.length - 1) {
-      setCurrentIdx((i) => i + 1);
-    } else {
-      // Calculate result
-      const correct = Object.entries(answers).filter(
-        ([i, ans]) => ans === questions[Number(i)].correct
-      ).length;
-      const pct = Math.round((correct / questions.length) * 100);
-      saveResult(pct);
-      setPhase("result");
-    }
-  }
-
-  function goPrev() {
-    if (currentIdx > 0) setCurrentIdx((i) => i - 1);
+  function handleFinish() {
+    const correct = Object.entries(answers).filter(
+      ([i, ans]) => ans === questions[Number(i)].correct
+    ).length;
+    const pct = Math.round((correct / questions.length) * 100);
+    saveResult(pct);
+    setPhase("result");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function startNew() {
     setQuestions(generateTest());
-    setCurrentIdx(0);
     setAnswers({});
     setPhase("quiz");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const correctCount = Object.entries(answers).filter(
@@ -130,7 +58,7 @@ export function PracticePage() {
   ).length;
 
   const totalAnswered = Object.keys(answers).length;
-  const progressPct = Math.round((totalAnswered / questions.length) * 100);
+  const allAnswered = totalAnswered === questions.length;
 
   // Result screen
   if (phase === "result") {
@@ -187,77 +115,87 @@ export function PracticePage() {
     );
   }
 
-  // Quiz screen
+  // Quiz screen — all 10 questions visible
   return (
     <main className="practice-page">
       <div className="practice-header">
-        <div className="badge">Module 02</div>
-        <h1>Практика</h1>
-        <p>10 вопросов на знание звуков, транскрипции и произношения.</p>
+        <div className="badge">MODULE 02</div>
+        <h1>{settings.pages.practiceTitle}</h1>
+        <p>{settings.pages.practiceSubtitle}</p>
       </div>
 
       {/* Progress bar */}
       <div className="quiz-progress-wrap">
         <div className="quiz-progress-bar">
-          <div className="quiz-progress-fill" style={{ width: `${((currentIdx + (selectedAnswer ? 1 : 0)) / questions.length) * 100}%` }} />
+          <div className="quiz-progress-fill" style={{ width: `${(totalAnswered / questions.length) * 100}%` }} />
         </div>
-        <span className="quiz-progress-label">Вопрос {currentIdx + 1} / {questions.length}</span>
+        <span className="quiz-progress-label">{totalAnswered} / {questions.length}</span>
       </div>
 
-      <div className="quiz-main-card">
-        {/* Question type badge */}
-        <div className="quiz-type-badge">{current.type}</div>
+      {/* All questions */}
+      <div className="quiz-all-questions">
+        {questions.map((q, idx) => {
+          const selectedAnswer = answers[idx];
+          return (
+            <div className="quiz-main-card" key={idx} id={`question-${idx}`}>
+              <div className="quiz-card-header">
+                <span className="quiz-card-num">Вопрос {idx + 1}</span>
+                <span className="quiz-type-badge">{q.type}</span>
+              </div>
 
-        {/* Audio prompt */}
-        <button className="quiz-audio-btn" type="button" onClick={() => speak(current.audioText)}>
-          <span className="audio-play-icon">▶</span>
-          <span>{current.prompt}</span>
-        </button>
-
-        <h2 className="quiz-question">{current.question}</h2>
-
-        {/* Answers */}
-        <div className="quiz-answers-grid">
-          {current.answers.map((answer) => {
-            let cls = "quiz-answer-btn";
-            if (selectedAnswer) {
-              if (answer === current.correct) cls += " correct";
-              else if (answer === selectedAnswer) cls += " wrong";
-              else cls += " dimmed";
-            }
-            return (
-              <button
-                key={answer}
-                className={cls}
-                type="button"
-                onClick={() => handleAnswer(answer)}
-                disabled={!!selectedAnswer}
-              >
-                {answer}
+              {/* Audio prompt */}
+              <button className="quiz-audio-btn" type="button" onClick={() => speak(q.audioText)}>
+                <span className="audio-play-icon">{speakingText === q.audioText ? "⏹" : "▶"}</span>
+                <span>{q.prompt}</span>
               </button>
-            );
-          })}
-        </div>
 
-        {/* Feedback */}
-        {selectedAnswer && (
-          <div className={`quiz-feedback ${selectedAnswer === current.correct ? "feedback-ok" : "feedback-fail"}`}>
-            {selectedAnswer === current.correct
-              ? "✓ Верно! Повторите звук вслух для закрепления."
-              : `✗ Верный ответ: ${current.correct}`}
-          </div>
-        )}
+              <h2 className="quiz-question">{q.question}</h2>
 
-        {/* Navigation */}
-        <div className="quiz-nav-row">
-          <button className="quiz-nav-btn" type="button" onClick={goPrev} disabled={currentIdx === 0}>← Назад</button>
-          {selectedAnswer && (
-            <button className="quiz-nav-btn primary" type="button" onClick={goNext}>
-              {currentIdx === questions.length - 1 ? "Завершить тест →" : "Следующий →"}
-            </button>
-          )}
-        </div>
+              {/* Answers */}
+              <div className="quiz-answers-grid">
+                {q.answers.map((answer) => {
+                  let cls = "quiz-answer-btn";
+                  if (selectedAnswer) {
+                    if (answer === q.correct) cls += " correct";
+                    else if (answer === selectedAnswer) cls += " wrong";
+                    else cls += " dimmed";
+                  }
+                  return (
+                    <button
+                      key={answer}
+                      className={cls}
+                      type="button"
+                      onClick={() => handleAnswer(idx, answer)}
+                      disabled={!!selectedAnswer}
+                    >
+                      {answer}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Feedback */}
+              {selectedAnswer && (
+                <div className={`quiz-feedback ${selectedAnswer === q.correct ? "feedback-ok" : "feedback-fail"}`}>
+                  {selectedAnswer === q.correct
+                    ? "✓ Верно! Повторите звук вслух для закрепления."
+                    : `✗ Верный ответ: ${q.correct}`}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
+
+      {/* Finish button */}
+      <button
+        className="quiz-finish-btn"
+        type="button"
+        onClick={handleFinish}
+        disabled={!allAnswered}
+      >
+        {allAnswered ? "✅ Завершить тест" : `Ответьте на все вопросы (${totalAnswered}/${questions.length})`}
+      </button>
     </main>
   );
 }

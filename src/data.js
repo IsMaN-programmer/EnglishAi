@@ -206,38 +206,76 @@ export const letterRules = {
 
 // ─── Тесты ────────────────────────────────────────────────────────────────────
 export const practiceTests = [
-  {
-    type: "Звук → транскрипция",
-    prompt: "Прослушайте звук: think",
-    audioText: "think",
-    question: "Какая транскрипция у первого звука?",
-    answers: ["/s/", "/t/", "/θ/", "/ð/"],
-    correct: "/θ/",
-  },
-  {
-    type: "Транскрипция → аудио",
-    prompt: "Найдите звук /ʃ/",
-    audioText: "ship",
-    question: "Какой вариант соответствует /ʃ/?",
-    answers: ["ship", "sing", "thin", "this"],
-    correct: "ship",
-  },
-  {
-    type: "Слово → транскрипция",
-    prompt: "Слово: table",
-    audioText: "table",
-    question: "Выберите верную транскрипцию",
-    answers: ["/ˈteɪbl/", "/ˈtæbl/", "/ˈtɑːbl/", "/ˈtʃeɪbl/"],
-    correct: "/ˈteɪbl/",
-  },
-  {
-    type: "Транскрипция → слово",
-    prompt: "Транскрипция: /raʊnd ˈteɪbl/",
-    audioText: "round table",
-    question: "Выберите правильное словосочетание",
-    answers: ["wooden house", "round table", "red apple", "wide road"],
-    correct: "round table",
-  },
+  { type: "Звук → транскрипция", prompt: "Прослушайте звук: think", audioText: "think", question: "Какая транскрипция у первого звука?", answers: ["/s/", "/t/", "/θ/", "/ð/"], correct: "/θ/" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /ʃ/", audioText: "ship", question: "Какой вариант соответствует /ʃ/?", answers: ["ship", "sing", "thin", "this"], correct: "ship" },
+  { type: "Слово → транскрипция", prompt: "Слово: table", audioText: "table", question: "Выберите верную транскрипцию", answers: ["/ˈteɪbl/", "/ˈtæbl/", "/ˈtɑːbl/", "/ˈtʃeɪbl/"], correct: "/ˈteɪbl/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /raʊnd ˈteɪbl/", audioText: "round table", question: "Выберите правильное словосочетание", answers: ["wooden house", "round table", "red apple", "wide road"], correct: "round table" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте звук: ship", audioText: "ship", question: "Какая транскрипция у первого звука?", answers: ["/s/", "/ʃ/", "/tʃ/", "/z/"], correct: "/ʃ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте звук: this", audioText: "this", question: "Какой звук стоит первым?", answers: ["/t/", "/s/", "/ð/", "/θ/"], correct: "/ð/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте звук: bird", audioText: "bird", question: "Какой гласный звук в слове?", answers: ["/ɪ/", "/ɜː/", "/aɪ/", "/iː/"], correct: "/ɜː/" },
+  { type: "Слово → транскрипция", prompt: "Слово: school", audioText: "school", question: "Выберите верную транскрипцию", answers: ["/skuːl/", "/ʃuːl/", "/skɒl/", "/stʃuːl/"], correct: "/skuːl/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈpɪktʃə/", audioText: "picture", question: "Какое слово соответствует?", answers: ["pitcher", "picture", "pizza", "picker"], correct: "picture" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /θɪŋk/", audioText: "think", question: "Какое слово соответствует?", answers: ["sink", "thing", "think", "drink"], correct: "think" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: name", audioText: "name", question: "Какой гласный звук в слове name?", answers: ["/æ/", "/eɪ/", "/aɪ/", "/e/"], correct: "/eɪ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: cat", audioText: "cat", question: "Какой гласный звук в слове cat?", answers: ["/æ/", "/eɪ/", "/ɑː/", "/e/"], correct: "/æ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: see", audioText: "see", question: "Какой гласный звук в слове see?", answers: ["/ɪ/", "/iː/", "/e/", "/eɪ/"], correct: "/iː/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: food", audioText: "food", question: "Какой гласный звук в слове food?", answers: ["/ʊ/", "/uː/", "/ɒ/", "/ɔː/"], correct: "/uː/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: book", audioText: "book", question: "Какой гласный звук в слове book?", answers: ["/uː/", "/ʊ/", "/ɒ/", "/ɔː/"], correct: "/ʊ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: cup", audioText: "cup", question: "Какой гласный звук в слове cup?", answers: ["/ʌ/", "/æ/", "/ɑː/", "/ʊ/"], correct: "/ʌ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: car", audioText: "car", question: "Какой гласный звук в слове car?", answers: ["/æ/", "/ɑː/", "/eɪ/", "/ɔː/"], correct: "/ɑː/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: door", audioText: "door", question: "Какой гласный звук в слове door?", answers: ["/ɒ/", "/ɔː/", "/uː/", "/ʊ/"], correct: "/ɔː/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: boy", audioText: "boy", question: "Какой дифтонг в слове boy?", answers: ["/aɪ/", "/ɔɪ/", "/eɪ/", "/aʊ/"], correct: "/ɔɪ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: time", audioText: "time", question: "Какой дифтонг в слове time?", answers: ["/eɪ/", "/aɪ/", "/ɔɪ/", "/aʊ/"], correct: "/aɪ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: now", audioText: "now", question: "Какой дифтонг в слове now?", answers: ["/əʊ/", "/aʊ/", "/eɪ/", "/ɔɪ/"], correct: "/aʊ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: home", audioText: "home", question: "Какой дифтонг в слове home?", answers: ["/əʊ/", "/aʊ/", "/eɪ/", "/ɔɪ/"], correct: "/əʊ/" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /tʃ/", audioText: "chip", question: "Какой вариант соответствует /tʃ/?", answers: ["chip", "ship", "tip", "zip"], correct: "chip" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /dʒ/", audioText: "jump", question: "Какой вариант соответствует /dʒ/?", answers: ["dump", "jump", "bump", "pump"], correct: "jump" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /ŋ/", audioText: "sing", question: "Какой вариант соответствует /ŋ/?", answers: ["sin", "sing", "thing", "thin"], correct: "sing" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /ʒ/", audioText: "vision", question: "Какой вариант соответствует /ʒ/?", answers: ["vision", "fishing", "missing", "wishing"], correct: "vision" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /w/", audioText: "way", question: "Какой вариант соответствует /w/?", answers: ["ray", "way", "say", "day"], correct: "way" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /j/", audioText: "yes", question: "Какой вариант соответствует /j/?", answers: ["yes", "less", "mess", "guess"], correct: "yes" },
+  { type: "Слово → транскрипция", prompt: "Слово: beautiful", audioText: "beautiful", question: "Выберите верную транскрипцию", answers: ["/ˈbjuːtɪfl/", "/ˈbiːtɪfl/", "/ˈbɒtɪfl/", "/ˈbuːtɪfl/"], correct: "/ˈbjuːtɪfl/" },
+  { type: "Слово → транскрипция", prompt: "Слово: computer", audioText: "computer", question: "Выберите верную транскрипцию", answers: ["/kəmˈpjuːtə/", "/ˈkɒmpjuːtə/", "/kɒmˈpuːtə/", "/kəmˈpɒtə/"], correct: "/kəmˈpjuːtə/" },
+  { type: "Слово → транскрипция", prompt: "Слово: water", audioText: "water", question: "Выберите верную транскрипцию", answers: ["/ˈwɔːtə/", "/ˈwætə/", "/ˈwɒtə/", "/ˈwiːtə/"], correct: "/ˈwɔːtə/" },
+  { type: "Слово → транскрипция", prompt: "Слово: about", audioText: "about", question: "Выберите верную транскрипцию", answers: ["/əˈbaʊt/", "/ˈæbaʊt/", "/əˈbuːt/", "/ˈeɪbaʊt/"], correct: "/əˈbaʊt/" },
+  { type: "Слово → транскрипция", prompt: "Слово: pronunciation", audioText: "pronunciation", question: "Выберите верную транскрипцию", answers: ["/prəˌnʌnsiˈeɪʃn/", "/ˌprɒnʌnˈsiːʃn/", "/prəˌnuːnsiˈeɪʃn/", "/ˌprɒnəˈseɪʃn/"], correct: "/prəˌnʌnsiˈeɪʃn/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈæpl/", audioText: "apple", question: "Какое слово соответствует?", answers: ["apple", "ample", "ankle", "angle"], correct: "apple" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈelɪfənt/", audioText: "elephant", question: "Какое слово соответствует?", answers: ["elegant", "elephant", "element", "elevator"], correct: "elephant" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈtʃɒklət/", audioText: "chocolate", question: "Какое слово соответствует?", answers: ["chicken", "chocolate", "chapter", "children"], correct: "chocolate" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈmʌnɪ/", audioText: "money", question: "Какое слово соответствует?", answers: ["monkey", "money", "honey", "funny"], correct: "money" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈkʌmftəbl/", audioText: "comfortable", question: "Какое слово соответствует?", answers: ["comfortable", "comparable", "compatible", "considerable"], correct: "comfortable" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: fish", audioText: "fish", question: "Какой первый согласный звук?", answers: ["/f/", "/v/", "/θ/", "/s/"], correct: "/f/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: van", audioText: "van", question: "Какой первый согласный звук?", answers: ["/f/", "/v/", "/w/", "/b/"], correct: "/v/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: zoo", audioText: "zoo", question: "Какой первый звук?", answers: ["/s/", "/z/", "/ʃ/", "/ʒ/"], correct: "/z/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: church", audioText: "church", question: "Какой первый звук?", answers: ["/k/", "/ʃ/", "/tʃ/", "/dʒ/"], correct: "/tʃ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: gem", audioText: "gem", question: "Какой первый звук?", answers: ["/g/", "/dʒ/", "/tʃ/", "/k/"], correct: "/dʒ/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: here", audioText: "here", question: "Какой дифтонг в слове here?", answers: ["/eə/", "/ɪə/", "/ʊə/", "/aɪ/"], correct: "/ɪə/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: hair", audioText: "hair", question: "Какой дифтонг в слове hair?", answers: ["/eə/", "/ɪə/", "/ʊə/", "/əʊ/"], correct: "/eə/" },
+  { type: "Слово → транскрипция", prompt: "Слово: night", audioText: "night", question: "Выберите верную транскрипцию", answers: ["/naɪt/", "/nɪt/", "/niːt/", "/neɪt/"], correct: "/naɪt/" },
+  { type: "Слово → транскрипция", prompt: "Слово: daughter", audioText: "daughter", question: "Выберите верную транскрипцию", answers: ["/ˈdɔːtə/", "/ˈdaʊtə/", "/ˈdæftə/", "/ˈdʌtə/"], correct: "/ˈdɔːtə/" },
+  { type: "Слово → транскрипция", prompt: "Слово: through", audioText: "through", question: "Выберите верную транскрипцию", answers: ["/θruː/", "/trʌf/", "/θrɒf/", "/truː/"], correct: "/θruː/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈwɪntə/", audioText: "winter", question: "Какое слово соответствует?", answers: ["winner", "winter", "window", "wonder"], correct: "winter" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈsʌmə/", audioText: "summer", question: "Какое слово соответствует?", answers: ["summer", "supper", "suffer", "super"], correct: "summer" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: mother", audioText: "mother", question: "Какой гласный звук в слове?", answers: ["/ʌ/", "/ɒ/", "/æ/", "/ə/"], correct: "/ʌ/" },
+  { type: "Слово → транскрипция", prompt: "Слово: business", audioText: "business", question: "Выберите верную транскрипцию", answers: ["/ˈbɪznəs/", "/ˈbʌzɪnəs/", "/ˈbuːznɪs/", "/ˈbɪzɪnɪs/"], correct: "/ˈbɪznəs/" },
+  { type: "Транскрипция → аудио", prompt: "Найдите звук /eə/", audioText: "hair", question: "Какой вариант соответствует /eə/?", answers: ["here", "hair", "her", "hear"], correct: "hair" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈnɒlɪdʒ/", audioText: "knowledge", question: "Какое слово соответствует?", answers: ["knowledge", "college", "village", "courage"], correct: "knowledge" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: rough", audioText: "rough", question: "Какой гласный звук в слове?", answers: ["/ʌ/", "/ɒ/", "/uː/", "/aʊ/"], correct: "/ʌ/" },
+  { type: "Слово → транскрипция", prompt: "Слово: science", audioText: "science", question: "Выберите верную транскрипцию", answers: ["/ˈsaɪəns/", "/ˈsɪəns/", "/ˈskaɪəns/", "/ˈsaɪns/"], correct: "/ˈsaɪəns/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈaɪlənd/", audioText: "island", question: "Какое слово соответствует?", answers: ["island", "inland", "ireland", "iceland"], correct: "island" },
+  { type: "Слово → транскрипция", prompt: "Слово: laugh", audioText: "laugh", question: "Какой последний согласный звук?", answers: ["/f/", "/gh/", "/h/", "/v/"], correct: "/f/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /kəˈmjuːnɪti/", audioText: "community", question: "Какое слово соответствует?", answers: ["committee", "community", "commodity", "communion"], correct: "community" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: world", audioText: "world", question: "Какой гласный звук?", answers: ["/ɜː/", "/ɒ/", "/ɔː/", "/ə/"], correct: "/ɜː/" },
+  { type: "Слово → транскрипция", prompt: "Слово: recipe", audioText: "recipe", question: "Выберите верную транскрипцию", answers: ["/ˈresɪpi/", "/rɪˈsiːp/", "/ˈresɪp/", "/rɪˈsaɪp/"], correct: "/ˈresɪpi/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: language", audioText: "language", question: "Какой звук обозначает буквосочетание ng?", answers: ["/ŋg/", "/n/", "/ŋ/", "/nj/"], correct: "/ŋg/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈskedʒuːl/", audioText: "schedule", question: "Какое слово соответствует? (US)", answers: ["schedule", "school", "scheme", "scholar"], correct: "schedule" },
+  { type: "Слово → транскрипция", prompt: "Слово: queue", audioText: "queue", question: "Выберите верную транскрипцию", answers: ["/kjuː/", "/kwiː/", "/kweɪ/", "/kuː/"], correct: "/kjuː/" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: height", audioText: "height", question: "Какой дифтонг в слове?", answers: ["/aɪ/", "/eɪ/", "/iː/", "/ɪ/"], correct: "/aɪ/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈdʒenjʊɪn/", audioText: "genuine", question: "Какое слово соответствует?", answers: ["genuine", "genius", "gender", "general"], correct: "genuine" },
+  { type: "Звук → транскрипция", prompt: "Прослушайте: tough", audioText: "tough", question: "Какой гласный звук?", answers: ["/ʌ/", "/uː/", "/ɒ/", "/əʊ/"], correct: "/ʌ/" },
+  { type: "Слово → транскрипция", prompt: "Слово: bury", audioText: "bury", question: "Выберите верную транскрипцию", answers: ["/ˈberi/", "/ˈbɜːri/", "/ˈbʌri/", "/ˈbjʊəri/"], correct: "/ˈberi/" },
+  { type: "Транскрипция → слово", prompt: "Транскрипция: /ˈwɪmɪn/", audioText: "women", question: "Какое слово соответствует?", answers: ["women", "woman", "winning", "swimming"], correct: "women" },
+  { type: "Слово → транскрипция", prompt: "Слово: salmon", audioText: "salmon", question: "Выберите верную транскрипцию", answers: ["/ˈsæmən/", "/ˈsælmən/", "/ˈsɑːmən/", "/sælˈmɒn/"], correct: "/ˈsæmən/" }
 ];
 
 // ─── ИИ-тренажёр (с уровнями сложности) ──────────────────────────────────────
@@ -248,33 +286,45 @@ export const aiItems = {
     Начальный: [
       "think", "this", "ship", "fish", "cat", "dog", "pen", "sun",
       "hat", "net", "map", "red", "van", "top", "go", "key",
-      "bus", "run", "cup", "sit", "big", "win", "hot", "box"
+      "bus", "run", "cup", "sit", "big", "win", "hot", "box",
+      "leg", "bed", "wet", "fun", "lip", "gum", "nut", "jam",
+      "pig", "mud", "fog", "tap", "tin", "zip", "log", "pin"
     ],
     Средний: [
       "sing", "ring", "king", "bath", "path", "thin", "that",
       "chip", "jump", "lamp", "yes", "way", "zoo", "vision",
-      "bird", "food", "door", "book", "about", "name", "time"
+      "bird", "food", "door", "book", "about", "name", "time",
+      "chair", "church", "judge", "voice", "noise", "south",
+      "north", "earth", "world", "learn", "heart", "teeth",
+      "month", "smooth", "rough", "cough", "laugh", "dream"
     ],
     Продвинутый: [
       "father", "mother", "brother", "weather", "together",
       "measure", "treasure", "pleasure", "daughter", "thought",
       "through", "thorough", "although", "enough", "cough",
-      "rough", "comfortable", "vegetable", "interesting", "temperature"
+      "rough", "comfortable", "vegetable", "interesting", "temperature",
+      "schedule", "architecture", "choir", "entrepreneur", "psychology",
+      "receipt", "subtle", "colonel", "isthmus", "phenomenon",
+      "onomatopoeia", "mischievous", "hyperbole", "epitome", "quinoa"
     ]
   },
   Буквы: {
     Начальный: [
       "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
-      "K", "L", "M", "N", "O", "P"
+      "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+      "U", "V", "W", "X", "Y", "Z"
     ],
     Средний: [
-      "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
-      "A, B, C", "X, Y, Z", "L, M, N", "P, Q, R"
+      "A, B, C", "D, E, F", "G, H, I", "J, K, L", "M, N, O",
+      "P, Q, R", "S, T, U", "V, W, X", "Y, Z, A",
+      "X, Y, Z", "L, M, N", "P, Q, R", "B, D, G", "F, S, H"
     ],
     Продвинутый: [
       "A, E, I, O, U", "B, C, D, F, G", "H, J, K, L, M",
       "N, P, Q, R, S", "T, V, W, X, Y, Z",
-      "The English alphabet has twenty-six letters"
+      "The English alphabet has twenty-six letters",
+      "The vowels are A, E, I, O, and U",
+      "The remaining twenty-one letters are consonants"
     ]
   },
   Слова: {
@@ -282,14 +332,20 @@ export const aiItems = {
       "table", "cat", "door", "book", "pen", "sun", "dog",
       "fish", "tree", "ball", "hand", "milk", "egg", "cup",
       "bed", "car", "bus", "hat", "box", "bag", "key", "map",
-      "tea", "water", "bread", "chair", "house", "apple"
+      "tea", "water", "bread", "chair", "house", "apple",
+      "shoe", "cake", "rice", "soup", "meat", "nose", "eye",
+      "ear", "arm", "foot", "star", "moon", "rain", "snow",
+      "pen", "bag", "leg", "sad", "mad", "run", "hop", "mop", "dad", "mom", "sister", "brother", "clock", "watch", "wall", "floor", "door", "window", "street", "city", "town", "village", "park", "tree", "flower", "grass", "bird", "cat", "dog", "fish", "mouse", "horse", "cow", "pig", "sheep", "goat", "duck", "hen", "egg", "milk"
     ],
     Средний: [
       "picture", "computer", "telephone", "beautiful", "elephant",
       "mountain", "adventure", "education", "community", "business",
       "morning", "evening", "afternoon", "weather", "winter",
       "summer", "student", "teacher", "kitchen", "garden",
-      "library", "hospital", "restaurant", "umbrella", "chocolate"
+      "library", "hospital", "restaurant", "umbrella", "chocolate",
+      "language", "favorite", "calendar", "magazine", "birthday",
+      "sandwich", "vacation", "volunteer", "dinosaur", "butterfly",
+      "museum", "library", "factory", "station", "airport", "suitcase", "passport", "ticket", "journey", "holiday", "friendship", "relationship", "marriage", "wedding", "anniversary", "celebration", "festival", "tradition", "culture", "society", "government", "president", "election", "campaign", "candidate", "policy", "economy", "industry", "agriculture", "technology"
     ],
     Продвинутый: [
       "absolutely", "government", "experience", "development",
@@ -297,7 +353,9 @@ export const aiItems = {
       "extraordinary", "sophisticated", "archaeological", "philosophical",
       "simultaneously", "enthusiastically", "characteristics",
       "autobiography", "determination", "misunderstanding",
-      "representative", "responsibility"
+      "representative", "responsibility", "congratulations",
+      "photographer", "refrigerator", "Mediterranean", "investigation",
+      "ubiquitous", "ephemeral", "surreptitious", "magnanimous", "fastidious", "eloquent", "lucid", "obfuscate", "pragmatic", "esoteric", "sycophant", "cacophony", "idiosyncrasy", "anomaly", "dichotomy", "paradox", "oxymoron", "euphemism", "metaphor", "hyperbole", "rhetoric", "aesthetics", "epistemology", "ontology", "existentialism", "nihilism", "solipsism", "determinism", "relativism", "utilitarianism"
     ]
   },
   Словосочетания: {
@@ -305,7 +363,10 @@ export const aiItems = {
       "red apple", "big house", "small cat", "blue sky",
       "good morning", "good night", "hot tea", "cold water",
       "old friend", "new book", "green tree", "white snow",
-      "black cat", "fast car", "slow walk"
+      "black cat", "fast car", "slow walk", "happy day",
+      "nice weather", "great idea", "long road", "short trip",
+      "best friend", "dark room", "loud music", "soft pillow",
+      "say hello", "say goodbye", "please wait", "thank you", "excuse me", "I am sorry", "yes please", "no thanks", "how much", "how many", "what time", "what day", "this week", "next month", "last year", "my family", "your house", "his car", "her book", "our school", "their dog", "big apple", "small cat", "hot coffee", "cold juice"
     ],
     Средний: [
       "round table", "bright light", "beautiful day",
@@ -313,7 +374,10 @@ export const aiItems = {
       "difficult problem", "simple solution", "clear answer",
       "right choice", "wrong direction", "terrible weather",
       "wonderful person", "heavy rain", "strong wind",
-      "fresh air", "deep water", "high mountain"
+      "fresh air", "deep water", "high mountain",
+      "busy street", "quiet place", "perfect timing",
+      "sudden change", "ancient history", "modern technology",
+      "make a decision", "take a break", "have a look", "give advice", "get ready", "go ahead", "come back", "look forward", "watch out", "pay attention", "save money", "spend time", "waste energy", "earn a living", "build a career", "start a business", "run a company", "manage a team", "solve a problem", "reach a goal", "achieve success", "overcome obstacles", "face challenges", "take a risk", "make a mistake"
     ],
     Продвинутый: [
       "take care of yourself", "see you later today",
@@ -321,7 +385,11 @@ export const aiItems = {
       "break the ice gently", "keep an eye on it",
       "give someone a hand", "run out of time quickly",
       "come up with an idea", "figure out the solution",
-      "pay attention to details", "get rid of problems"
+      "pay attention to details", "get rid of problems",
+      "once in a blue moon", "actions speak louder than words",
+      "better late than never", "the more the merrier",
+      "every cloud has a silver lining", "practice makes perfect",
+      "take it for granted", "beat around the bush", "bite the bullet", "cut corners", "get out of hand", "wrap your head around", "pull someone's leg", "speak of the devil", "the best of both worlds", "under the weather", "a blessing in disguise", "a piece of cake", "let the cat out of the bag", "kill two birds with one stone", "cost an arm and a leg", "break a leg", "hit the nail on the head", "piece of cake", "spill the beans", "bite off more than you can chew"
     ]
   },
   Предложения: {
@@ -329,7 +397,10 @@ export const aiItems = {
       "This is a cat.", "I like tea.", "She is happy.",
       "He has a dog.", "We go to school.", "They play football.",
       "It is sunny today.", "I can swim.", "My name is Alex.",
-      "I am a student.", "Do you like music?", "Where is the bus?"
+      "I am a student.", "Do you like music?", "Where is the bus?",
+      "I love pizza.", "She reads books.", "He runs fast.",
+      "We are friends.", "The sky is blue.", "I need help.",
+      "The cat is black.", "The dog is big.", "I have a book.", "She has a pen.", "He is a boy.", "She is a girl.", "We are happy.", "They are sad.", "It is a hot day.", "It is a cold night.", "I see a bird.", "You hear a sound.", "He eats an apple.", "She drinks water.", "We walk to school.", "They run in the park.", "I like my teacher.", "You play a game."
     ],
     Средний: [
       "What is your name?", "Where do you live?",
@@ -337,7 +408,10 @@ export const aiItems = {
       "This book is very interesting.", "The weather is beautiful today.",
       "Do you speak English?", "I understand everything perfectly.",
       "Could you speak more slowly?", "I am learning English hard.",
-      "Please repeat that again.", "Thank you very much indeed."
+      "Please repeat that again.", "Thank you very much indeed.",
+      "I have been studying for two hours.", "She always arrives on time.",
+      "We should leave before it rains.", "Can you help me with this?",
+      "I usually wake up at seven o'clock.", "She works in a big office downtown.", "They are planning a trip to Europe.", "We need to finish this project today.", "He enjoys reading science fiction novels.", "Could you please pass the salt?", "I would like to order a pizza.", "What time does the movie start?", "How long does it take to get there?", "I am looking forward to the weekend.", "She has been studying English for years.", "They have already eaten lunch.", "We will meet you at the station.", "He was watching TV when I called.", "If it rains, we will stay home."
     ],
     Продвинутый: [
       "The pronunciation is quite difficult to master.",
@@ -349,8 +423,41 @@ export const aiItems = {
       "Technology makes learning more enjoyable and efficient.",
       "Every day brings new opportunities for growth.",
       "Success comes from hard work and determination.",
-      "Tomorrow you will be better than you were today."
+      "Tomorrow you will be better than you were today.",
+      "The more you practice the better you become.",
+      "Knowledge is power but enthusiasm pulls the switch.",
+      "Communication is the key to understanding each other.",
+      "The rapid development of artificial intelligence presents both unprecedented opportunities and significant challenges for society.", "Effective communication is paramount in any successful professional relationship or collaborative endeavor.", "Despite the overwhelming evidence to the contrary, he persisted in his idiosyncratic beliefs.", "The intricacies of the human mind continue to baffle neuroscientists and psychologists alike.", "In an increasingly interconnected global economy, cultural adaptability has become an indispensable skill.", "The subtle nuances of her performance added a profound layer of depth to the character.", "We must strive to achieve a harmonious balance between economic growth and environmental sustainability.", "The meticulous research methodology ensured the validity and reliability of the study's findings.", "His eloquent speech resonated deeply with the audience, inspiring them to take immediate action.", "The paradoxical nature of the situation left everyone perplexed and searching for answers."
     ]
   }
 };
 
+// ─── Database Getters ────────────────────────────────────────────────────────
+
+export function getPracticeTests() {
+  const customStr = localStorage.getItem("custom_practice_tests");
+  let custom = [];
+  if (customStr) {
+    try { custom = JSON.parse(customStr); } catch (e) {}
+  }
+  return [...practiceTests, ...custom];
+}
+
+export function getAiItems() {
+  const customStr = localStorage.getItem("custom_ai_items");
+  let custom = {};
+  if (customStr) {
+    try { custom = JSON.parse(customStr); } catch (e) {}
+  }
+
+  const merged = JSON.parse(JSON.stringify(aiItems));
+
+  for (const cat of Object.keys(custom)) {
+    if (!merged[cat]) merged[cat] = {};
+    for (const lvl of Object.keys(custom[cat])) {
+      if (!merged[cat][lvl]) merged[cat][lvl] = [];
+      merged[cat][lvl] = [...merged[cat][lvl], ...custom[cat][lvl]];
+    }
+  }
+  return merged;
+}

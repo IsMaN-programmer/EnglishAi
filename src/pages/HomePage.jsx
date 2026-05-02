@@ -1,16 +1,24 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { getAdminSettings } from "../settings";
 
 export function HomePage() {
+  const [settings, setSettings] = useState(getAdminSettings());
+
+  useEffect(() => {
+    const handleStorage = () => setSettings(getAdminSettings());
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
   return (
     <main>
       <section className="hero-content">
         <div className="hero-copy">
-          <div className="badge">Interactive English Phonetics</div>
-          <h1>Веб-тренажер произношения&nbsp;с голографическим ИИ</h1>
+          <div className="badge">{settings.hero.badge}</div>
+          <h1>{settings.hero.title.replace("произношения с", "произношения\u00A0с")}</h1>
           <p>
-            Изучайте английские звуки, транскрипцию и артикуляцию через живую визуализацию,
-            тесты, аудиоволны и персональные рекомендации ИИ.
+            {settings.hero.subtitle}
           </p>
           
           <div className="hero-stats">
@@ -96,30 +104,28 @@ export function HomePage() {
 
       <section className="home-about">
         <div className="about-content">
-          <h2>Как это работает?</h2>
+          <h2>{settings.about.title}</h2>
           <p>
-            Phonetics Lab — это интерактивная платформа для изучения английского произношения.
-            Мы объединили теорию фонетики, практические упражнения и современные технологии ИИ
-            для создания эффективного инструмента обучения.
+            {settings.about.description}
           </p>
           
           <div className="process-steps">
             <div className="step">
               <div className="step-number">1</div>
-              <h3>Изучите теорию</h3>
-              <p>Познакомьтесь с английскими звуками, транскрипцией и правилами чтения. Полный справочник с аудио-примерами для каждого из 44 звуков английского языка.</p>
+              <h3>{settings.about.step1title}</h3>
+              <p>{settings.about.step1text}</p>
             </div>
             
             <div className="step">
               <div className="step-number">2</div>
-              <h3>Практикуйтесь</h3>
-              <p>Проходите интерактивные тесты и закрепляйте знания. Более 100 упражнений на распознавание звуков, чтение транскрипции и правила произношения.</p>
+              <h3>{settings.about.step2title}</h3>
+              <p>{settings.about.step2text}</p>
             </div>
             
             <div className="step">
               <div className="step-number">3</div>
-              <h3>Получайте обратную связь</h3>
-              <p>ИИ-тренажер оценит ваше произношение и даст персональные рекомендации. Используйте Google Gemini AI для точной оценки от 0 до 10 баллов.</p>
+              <h3>{settings.about.step3title}</h3>
+              <p>{settings.about.step3text}</p>
             </div>
           </div>
         </div>
@@ -170,8 +176,8 @@ export function HomePage() {
 
       <section className="home-cta">
         <div className="cta-content">
-          <h2>Готовы улучшить свое произношение?</h2>
-          <p>Начните тренировку прямо сейчас и получите мгновенную обратную связь от ИИ</p>
+          <h2>{settings.cta.title}</h2>
+          <p>{settings.cta.subtitle}</p>
           <div className="cta-buttons">
             <Link className="primary-button" to="/ai">
               Начать тренировку
